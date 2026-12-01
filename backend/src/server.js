@@ -108,6 +108,90 @@ function createSupabaseClient() {
 
 const supabase = createSupabaseClient();
 
+
+function escapeHtml(value = '') {
+  return String(value).replace(/[&<>"']/g, (character) => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;',
+  })[character]);
+}
+
+async function sendRfqConfirmation(data) {
+  if (process.env.RESEND_ENABLED !== 'true') return;
+
+  const apiKey = process.env.RESEND_API_KEY?.trim();
+  const from = process.env.RESEND_FROM_EMAIL?.trim();
+
+  if (!apiKey || !from) {
+    throw new Error('Resend email configuration is incomplete.');
+  }
+
+  const safe = {
+    name: escapeHtml(data.name),
+    company: escapeHtml(data.company),
+    product: escapeHtml(data.product),
+    quantity: escapeHtml(data.qty),
+    destination: escapeHtml(data.destination),
+    type: escapeHtml(data.type),
+  };
+
+  const response = await fetch('https://api.resend.com/emails', {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${apiKey}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      from,
+      to: [data.email],
+      subject: 'Your Export RFQ Has Been Received | IMF Fisheries',
+      html: `
+        <div style="font-family:Arial,sans-serif;max-width:600px;margin:auto;color:#202733;line-height:1.7">
+          <h2 style="color:#173b4a">Thank you for contacting IMF Fisheries</h2>
+          <p>Dear ${safe.name},</p>
+          <p>We have successfully received your export enquiry. Thank you for considering IMF Fisheries for your seafood sourcing requirements.</p>
+          <h3>Your enquiry details</h3>
+          <p><strong>Company:</strong> ${safe.company}<br>
+          <strong>Enquiry type:</strong> ${safe.type}<br>
+          <strong>Product:</strong> ${safe.product}<br>
+          <strong>Quantity:</strong> ${safe.quantity}<br>
+          <strong>Destination:</strong> ${safe.destination}</p>
+          <p>Our team will review your requirements and get back to you.</p>
+          <p>This email confirms receipt of your enquiry; it does not constitute an order or export confirmation.</p>
+          <p>Regards,<br><strong>IMF Fisheries</strong><br>
+          enquiries@imffisheries.com</p>
+        </div>
+      `,
+      text: `Dear ${data.name},
+
+We have successfully received your export enquiry.
+
+Company: ${data.company}
+Enquiry type: ${data.type}
+Product: ${data.product}
+Quantity: ${data.qty}
+Destination: ${data.destination}
+
+Our team will review your requirements and get back to you.
+
+This confirms receipt of your enquiry, not an order or export confirmation.
+
+Regards,
+IMF Fisheries
+enquiries@imffisheries.com`,
+    }),
+  });
+
+  if (!response.ok) {
+    const errorBody = await response.text();
+    throw new Error(`Resend API error (${response.status}): ${errorBody}`);
+  }
+}
+
+
 function isAdminConfigured() {
   const hash = process.env.ADMIN_PASSWORD_HASH || '';
   const sessionSecret = process.env.ADMIN_SESSION_SECRET || '';
@@ -184,12 +268,20 @@ app.post('/api/enquiries', rateLimit({
       console.error(`Supabase enquiry insert failed: ${error.message}`);
       return res.status(500).json({ error: 'Could not save your enquiry. Please try again later.' });
     }
+  
   } catch (error) {
     console.error(`Supabase enquiry insert threw: ${error.message}`);
     return res.status(500).json({ error: 'Could not save your enquiry. Please try again later.' });
   }
 
+  try {
+    await sendRfqConfirmation(data);
+  } catch (error) {
+    console.error(`RFQ confirmation email failed: ${error.message}`);
+  }
+
   return res.status(201).json({ ok: true });
+
 });
 
 const loginRateLimit = rateLimit({

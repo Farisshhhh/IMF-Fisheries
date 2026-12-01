@@ -1,4 +1,4 @@
-import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+﻿import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
@@ -39,7 +39,7 @@ function jsonForHtml(value) {
   return JSON.stringify(value).replace(/</g, '\\u003c');
 }
 
-requiredOrigin(process.env.IMF_API_URL?.trim(), 'IMF_API_URL');
+
 const rawSiteUrl = process.env.SITE_URL?.trim()
   || process.env.VERCEL_PROJECT_PRODUCTION_URL
   || process.env.VERCEL_URL;
@@ -73,7 +73,7 @@ const organization = {
   '@type': 'Organization',
   name: 'IMF Fisheries',
   url: `${siteUrl}/`,
-  description: 'India-based specialist crab export business serving international B2B buyer enquiries for mud crab and blue swimming crab.',
+  description: 'Seafood sourcing and buyer enquiries based in Mangaluru, Karnataka, India, covering mud crab, blue swimming crab, prawns, shrimp and fish.',
   address: {
     '@type': 'PostalAddress',
     addressLocality: 'Mangaluru',
@@ -91,20 +91,32 @@ if (builtIndex === builtProductLinks) throw new Error('The SEO build marker is m
 
 const productPages = catalog.map((product) => {
   const canonicalUrl = `${siteUrl}/products/${product.slug}`;
-  const title = `${product.name} Export Enquiry | IMF Fisheries`;
+  const title = `${product.name} Sourcing Enquiry | IMF Fisheries`;
   const description = product.description;
   const specs = product.specifications.map(([label, value]) => (
     `<tr><th scope="row">${escapeHtml(label)}</th><td>${escapeHtml(value)}</td></tr>`
   )).join('');
   const about = {
-    '@context': 'https://schema.org',
-    '@type': 'WebPage',
-    name: title,
-    description,
-    url: canonicalUrl,
-    about: { '@type': 'Thing', name: product.name },
-    isPartOf: { '@type': 'WebSite', name: 'IMF Fisheries', url: `${siteUrl}/` },
-  };
+  '@context': 'https://schema.org',
+  '@type': 'WebPage',
+  name: title,
+  description,
+  url: canonicalUrl,
+  about: {
+    '@type': 'Thing',
+    name: product.name,
+  },
+  isPartOf: {
+    '@type': 'WebSite',
+    name: 'IMF Fisheries',
+    url: `${siteUrl}/`,
+  },
+  publisher: {
+    '@type': 'Organization',
+    name: 'IMF Fisheries',
+    url: `${siteUrl}/`,
+  },
+};
   const html = `<!doctype html>
 <html lang="en">
 <head>
@@ -113,11 +125,19 @@ const productPages = catalog.map((product) => {
   <title>${escapeHtml(title)}</title>
   <meta name="description" content="${escapeHtml(description)}">
   <meta name="robots" content="index,follow">
-  <meta property="og:type" content="website">
-  <meta property="og:title" content="${escapeHtml(title)}">
-  <meta property="og:description" content="${escapeHtml(description)}">
-  <meta property="og:url" content="${canonicalUrl}">
-  <link rel="canonical" href="${canonicalUrl}">
+ <meta property="og:type" content="website">
+<meta property="og:title" content="${escapeHtml(title)}">
+<meta property="og:description" content="${escapeHtml(description)}">
+<meta property="og:url" content="${canonicalUrl}">
+<meta property="og:image" content="${siteUrl}/assets/branding/imf-fisheries-full.png">
+<meta property="og:image:alt" content="IMF Fisheries â€” Seafood Sourcing, India">
+
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="${escapeHtml(title)}">
+<meta name="twitter:description" content="${escapeHtml(description)}">
+<meta name="twitter:image" content="${siteUrl}/assets/branding/imf-fisheries-full.png">
+
+<link rel="canonical" href="${canonicalUrl}">
   <script type="application/ld+json">${jsonForHtml(about)}</script>
   <style>
     :root{color-scheme:light;--bg:#f4f1ea;--ink:#10262e;--mute:#5d6e73;--sea:#0d2b36;--sand:#d8c39a;--card:#fffdf8;--line:rgba(16,38,46,.14);font:16px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif}
@@ -134,7 +154,7 @@ const productPages = catalog.map((product) => {
 <body>
   <main>
     <a class="brand" href="/">IMF Fisheries</a>
-    <p class="eyebrow">Seafood export enquiries · India</p>
+    <p class="eyebrow">Seafood sourcing enquiries - India</p>
     <h1>${escapeHtml(product.name)}</h1>
     <p class="summary">${escapeHtml(description)}</p>
     <h2>Buyer specification checklist</h2>
@@ -144,7 +164,7 @@ const productPages = catalog.map((product) => {
       <a class="button" href="/?product=${encodeURIComponent(product.slug)}#contact">Request a quotation</a>
       <a class="button secondary" href="/#seafood">View all product categories</a>
     </div>
-    <p class="note">IMF Fisheries · Mangaluru, Karnataka, India. Certifications, destination-market approvals, availability, logistics and shipping terms are confirmed only when applicable to a specific transaction.</p>
+    <p class="note">IMF Fisheries Â· Mangaluru, Karnataka, India. Certifications, destination-market approvals, availability, logistics and shipping terms are confirmed only when applicable to a specific transaction.</p>
   </main>
 </body>
 </html>`;
@@ -181,3 +201,4 @@ await Promise.all([
 ]);
 
 console.log(`Built ${productPages.length} product SEO pages for ${siteUrl}`);
+
