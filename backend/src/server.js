@@ -7,6 +7,7 @@ import { z } from 'zod';
 import { createClient } from '@supabase/supabase-js';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
+import path from 'node:path';
 import {
   adminSessionLifetimeSeconds,
   clearAdminSessionCookie,
@@ -407,6 +408,17 @@ app.patch('/api/admin/enquiries/:id', requireAdmin, async (req, res) => {
     return res.status(500).json({ error: 'Failed to update enquiry' });
   }
 });
+
+const publicDir = path.resolve(
+  path.dirname(fileURLToPath(import.meta.url)),
+  '../../public'
+);
+
+app.use(express.static(publicDir, {
+  extensions: ['html'],
+  index: 'index.html',
+  fallthrough: true,
+}));
 
 app.use((err, _req, res, _next) => {
   if (err?.type === 'entity.too.large') {
