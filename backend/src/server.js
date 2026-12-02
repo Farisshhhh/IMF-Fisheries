@@ -414,6 +414,10 @@ const publicDir = path.resolve(
   '../../public'
 );
 
+app.get('/admin/', (_req, res) => {
+  res.sendFile(path.join(publicDir, 'admin.html'));
+});
+
 app.use(express.static(publicDir, {
   extensions: ['html'],
   index: 'index.html',
