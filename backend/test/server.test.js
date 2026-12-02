@@ -55,9 +55,6 @@ test('health reports whether Supabase is configured without exposing credentials
   assert.deepEqual(await response.json(), {
     status: 'ok',
     databaseConfigured: false,
-    emailEnabled: false,
-    emailApiKeyPresent: false,
-    emailSenderPresent: false,
   });
 });
 

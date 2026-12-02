@@ -227,9 +227,6 @@ app.get('/api/health', (_req, res) => {
   res.json({
     status: 'ok',
     databaseConfigured: Boolean(supabase),
-    emailEnabled: process.env.RESEND_ENABLED === 'true',
-    emailApiKeyPresent: Boolean(process.env.RESEND_API_KEY?.trim()),
-    emailSenderPresent: Boolean(process.env.RESEND_FROM_EMAIL?.trim()),
   });
 });
 
@@ -278,23 +275,13 @@ app.post('/api/enquiries', rateLimit({
     return res.status(500).json({ error: 'Could not save your enquiry. Please try again later.' });
   }
 
-  let emailStatus = 'disabled';
-
   try {
-    if (process.env.RESEND_ENABLED === 'true') {
-      await sendRfqConfirmation(data);
-      emailStatus = 'accepted';
-    }
+    await sendRfqConfirmation(data);
   } catch (error) {
     console.error(`RFQ confirmation email failed: ${error.message}`);
-    const match = String(error.message).match(/Resend API error \((\d{3})\)/);
-    emailStatus = match ? `resend_error_${match[1]}` : 'runtime_error';
   }
 
-  return res.status(201).json({
-    ok: true,
-    emailStatus,
-  });
+  return res.status(201).json({ ok: true });
 
 });
 
