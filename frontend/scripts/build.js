@@ -1,4 +1,4 @@
-﻿import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
@@ -178,6 +178,7 @@ await Promise.all([
   writeFile(path.join(output, 'index.html'), builtIndex),
   writeFile(path.join(output, 'admin.html'), admin),
   writeFile(path.join(output, 'products.js'), await readFile(path.join(root, 'products.js'))),
+  cp(path.join(root, 'main.js'), path.join(output, 'main.js')),
   writeFile(
     path.join(output, 'config.js'),
     'window.IMF_API_URL = "";\n',
