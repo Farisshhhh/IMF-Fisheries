@@ -179,6 +179,7 @@ await Promise.all([
   writeFile(path.join(output, 'admin.html'), admin),
   writeFile(path.join(output, 'products.js'), await readFile(path.join(root, 'products.js'))),
   cp(path.join(root, 'main.js'), path.join(output, 'main.js')),
+  cp(path.join(root, 'admin.js'), path.join(output, 'admin.js')),
   writeFile(
     path.join(output, 'config.js'),
     'window.IMF_API_URL = "";\n',
