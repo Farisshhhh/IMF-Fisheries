@@ -65,7 +65,7 @@ const builtProductLinks = index.replace(
   /href="\.\/product\.html\?product=([a-z0-9-]+)"/g,
   (match, slug) => {
     if (!catalogSlugs.has(slug)) throw new Error(`Homepage links to unknown product "${slug}".`);
-    return `href="./products/${slug}/`;
+    return `href="./products/${slug}/"`;
   },
 );
 const organization = {
