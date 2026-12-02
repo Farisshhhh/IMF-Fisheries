@@ -65,7 +65,7 @@ const builtProductLinks = index.replace(
   /href="\.\/product\.html\?product=([a-z0-9-]+)"/g,
   (match, slug) => {
     if (!catalogSlugs.has(slug)) throw new Error(`Homepage links to unknown product "${slug}".`);
-    return `href="./products/${slug}"`;
+    return `href="./products/${slug}/`;
   },
 );
 const organization = {
@@ -90,7 +90,7 @@ const builtIndex = builtProductLinks.replace('<!-- SEO_BUILD_TAGS -->', seoTags)
 if (builtIndex === builtProductLinks) throw new Error('The SEO build marker is missing from index.html.');
 
 const productPages = catalog.map((product) => {
-  const canonicalUrl = `${siteUrl}/products/${product.slug}`;
+  const canonicalUrl = `${siteUrl}/products/${product.slug}/`;
   const title = `${product.name} Sourcing Enquiry | IMF Fisheries`;
   const description = product.description;
   const specs = product.specifications.map(([label, value]) => (
@@ -190,7 +190,7 @@ await Promise.all([
     path.join(output, 'sitemap.xml'),
     `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${[
       `${siteUrl}/`,
-      ...catalog.map((product) => `${siteUrl}/products/${product.slug}`),
+      ...catalog.map((product) => `${siteUrl}/products/${product.slug}/`),
     ].map((url) => `  <url><loc>${escapeHtml(url)}</loc></url>`).join('\n')}\n</urlset>\n`,
   ),
   ...productPages.map(async ({ slug, html }) => {
