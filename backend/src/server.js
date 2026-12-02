@@ -35,7 +35,7 @@ const configuredOrigins = (process.env.FRONTEND_ORIGIN || '')
   .filter(Boolean);
 const allowedOrigins = new Set(configuredOrigins.length ? configuredOrigins : [...localOrigins]);
 
-app.use(cors({
+app.use('/api', cors({
   origin(origin, callback) {
     if (!origin || allowedOrigins.has(origin.replace(/\/$/, ''))) {
       callback(null, true);
