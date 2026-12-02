@@ -227,6 +227,9 @@ app.get('/api/health', (_req, res) => {
   res.json({
     status: 'ok',
     databaseConfigured: Boolean(supabase),
+    emailEnabled: process.env.RESEND_ENABLED === 'true',
+    emailApiKeyPresent: Boolean(process.env.RESEND_API_KEY?.trim()),
+    emailSenderPresent: Boolean(process.env.RESEND_FROM_EMAIL?.trim()),
   });
 });
 
