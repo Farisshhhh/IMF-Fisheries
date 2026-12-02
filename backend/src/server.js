@@ -278,13 +278,23 @@ app.post('/api/enquiries', rateLimit({
     return res.status(500).json({ error: 'Could not save your enquiry. Please try again later.' });
   }
 
+  let emailStatus = 'disabled';
+
   try {
-    await sendRfqConfirmation(data);
+    if (process.env.RESEND_ENABLED === 'true') {
+      await sendRfqConfirmation(data);
+      emailStatus = 'accepted';
+    }
   } catch (error) {
     console.error(`RFQ confirmation email failed: ${error.message}`);
+    const match = String(error.message).match(/Resend API error \((\d{3})\)/);
+    emailStatus = match ? `resend_error_${match[1]}` : 'runtime_error';
   }
 
-  return res.status(201).json({ ok: true });
+  return res.status(201).json({
+    ok: true,
+    emailStatus,
+  });
 
 });
 
