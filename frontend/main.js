@@ -143,5 +143,8 @@ const controller=new AbortController(),timeout=setTimeout(()=>controller.abort()
 let res,result;
 try{res=await fetch(apiUrl+"/api/enquiries",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload),signal:controller.signal});result=await res.json().catch(()=>({}));}finally{clearTimeout(timeout)}
 if(!res.ok)throw new Error(result.error||"Unable to submit your RFQ. Please try again later.");
+if(res.status===201 && result.ok===true){
+  try{window.IMFAnalytics?.track("generate_lead")}catch{}
+}
 f.reset();f.querySelectorAll("[aria-invalid]").forEach(el=>el.removeAttribute("aria-invalid"));msg.className="ok";msg.textContent="Thank you. Your export enquiry was received. Submission is a request for review and does not confirm availability or a quotation.";
 }catch(err){msg.className="bad";msg.textContent=err.name==="AbortError"?"The request timed out. Please try again.":err.message||"Submission failed. Please try again later.";}finally{button.disabled=false;button.removeAttribute("aria-busy");button.textContent="Send export RFQ";}});

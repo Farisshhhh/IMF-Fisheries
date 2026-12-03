@@ -150,6 +150,8 @@ const productPages = catalog.map((product) => {
     .button.secondary{border:1px solid var(--ink);background:transparent;color:var(--ink)}.note{margin-top:26px;color:var(--mute);font-size:14px}
     @media(max-width:600px){th,td{padding:12px 10px}th{width:42%}}
   </style>
+<link rel="stylesheet" href="/analytics.css">
+<script defer src="/analytics.js"></script>
 </head>
 <body>
   <main>
@@ -180,6 +182,8 @@ await Promise.all([
   writeFile(path.join(output, 'products.js'), await readFile(path.join(root, 'products.js'))),
   cp(path.join(root, 'main.js'), path.join(output, 'main.js')),
   cp(path.join(root, 'admin.js'), path.join(output, 'admin.js')),
+  cp(path.join(root, 'analytics.js'), path.join(output, 'analytics.js')),
+  cp(path.join(root, 'analytics.css'), path.join(output, 'analytics.css')),
   writeFile(
     path.join(output, 'config.js'),
     'window.IMF_API_URL = "";\n',
