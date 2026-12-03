@@ -1,4 +1,4 @@
-﻿(() => {
+(() => {
   "use strict";
 
   const ID = "G-DX384W95VL";
@@ -18,9 +18,35 @@
 
   function saveConsent(value) {
     consent = value;
+
     try {
       localStorage.setItem(KEY, value);
-    } catch {}
+      return true;
+    } catch {
+      if (value === "declined") {
+        try {
+          localStorage.removeItem(KEY);
+          return true;
+        } catch {}
+      }
+
+      return false;
+    }
+  }
+
+  function stopAnalytics() {
+    window[disableKey] = true;
+
+    if (window.gtag) {
+      window.gtag("consent", "update", {
+        analytics_storage: "denied",
+        ad_storage: "denied",
+        ad_user_data: "denied",
+        ad_personalization: "denied"
+      });
+    }
+
+    clearAnalyticsCookies();
   }
 
   function initializeAnalytics() {
@@ -151,23 +177,25 @@
       const button = event.target.closest("[data-consent]");
       if (!button) return;
 
-      saveConsent(button.dataset.consent);
+      const persisted = saveConsent(button.dataset.consent);
       panel.hidden = true;
 
       if (consent === "accepted") {
-        initializeAnalytics();
+        if (initialized && persisted) {
+          location.reload();
+        } else if (!initialized) {
+          initializeAnalytics();
+        }
       } else {
-        window[disableKey] = true;
+        stopAnalytics();
 
-        if (window.gtag) {
-          window.gtag("consent", "update", {
-            analytics_storage: "denied"
-          });
+        if (initialized && persisted) {
+          location.reload();
         }
 
-        clearAnalyticsCookies();
-
-        if (initialized) location.reload();
+        if (!persisted) {
+          alert("Analytics is disabled for this page, but your browser could not save your preference. Please clear this site's stored data to make the change permanent.");
+        }
       }
     });
   }
@@ -191,6 +219,29 @@
           track("whatsapp_click");
         }
       } catch {}
+    }
+  });
+
+  window.addEventListener("storage", event => {
+    if (event.key !== KEY && event.key !== null) return;
+
+    consent = event.key === null ? null : event.newValue;
+
+    const panel = document.getElementById("imf-consent");
+
+    if (panel) {
+      panel.hidden = consent === "accepted" ||
+                     consent === "declined";
+    }
+
+    if (consent !== "accepted") {
+      stopAnalytics();
+
+      if (initialized) location.reload();
+    } else if (initialized) {
+      location.reload();
+    } else {
+      initializeAnalytics();
     }
   });
 
