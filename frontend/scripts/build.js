@@ -91,9 +91,22 @@ const builtProductLinks = index.replace(
 const organization = {
   '@context': 'https://schema.org',
   '@type': 'Organization',
+  '@id': `${siteUrl}/#organization`,
   name: 'IMF Fisheries',
   url: `${siteUrl}/`,
-  description: 'Seafood sourcing and buyer enquiries based in Mangaluru, Karnataka, India, covering mud crab, blue swimming crab, prawns, shrimp and fish.',
+  logo: {
+    '@type': 'ImageObject',
+    url: `${siteUrl}/assets/branding/imf-fisheries-full.png`,
+    width: 810,
+    height: 427,
+  },
+  description: 'IMF Fisheries is a B2B seafood sourcing and supply business based in Mangaluru, Karnataka, India, serving commercial seafood buyers and exporters.',
+  telephone: '+919632037501',
+  contactPoint: {
+    '@type': 'ContactPoint',
+    telephone: '+919632037501',
+    contactType: 'sales',
+  },
   address: {
     '@type': 'PostalAddress',
     addressLocality: 'Mangaluru',
@@ -101,10 +114,22 @@ const organization = {
     addressCountry: 'IN',
   },
 };
+const website = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  '@id': `${siteUrl}/#website`,
+  name: 'IMF Fisheries',
+  url: `${siteUrl}/`,
+  inLanguage: 'en',
+  publisher: {
+    '@id': `${siteUrl}/#organization`,
+  },
+};
+
 const seoTags = [
   `<link rel="canonical" href="${siteUrl}/">`,
   `<meta property="og:url" content="${siteUrl}/">`,
-  `<script type="application/ld+json">${jsonForHtml(organization)}</script>`,
+  `<script type="application/ld+json">${jsonForHtml([organization, website])}</script>`,
 ].join('\n');
 const builtIndex = builtProductLinks.replace('<!-- SEO_BUILD_TAGS -->', seoTags);
 if (builtIndex === builtProductLinks) throw new Error('The SEO build marker is missing from index.html.');
@@ -128,11 +153,13 @@ const productPages = catalog.map((product) => {
   },
   isPartOf: {
     '@type': 'WebSite',
+    '@id': `${siteUrl}/#website`,
     name: 'IMF Fisheries',
     url: `${siteUrl}/`,
   },
   publisher: {
     '@type': 'Organization',
+    '@id': `${siteUrl}/#organization`,
     name: 'IMF Fisheries',
     url: `${siteUrl}/`,
   },
@@ -230,4 +257,5 @@ await Promise.all([
 ]);
 
 console.log(`Built ${productPages.length} product SEO pages for ${siteUrl}`);
+
 
