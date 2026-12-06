@@ -80,8 +80,10 @@ const enquirySchema = z.object({
   phone: z.string().trim().regex(/^\+[0-9][0-9\s().-]{6,23}$/),
   country: z.string().trim().min(2).max(100),
   type: z.enum([
-    'Export quotation request',
+    'Bulk supply quotation request',
     'Product availability enquiry',
+    'Other sourcing enquiry',
+    'Export quotation request',
     'Other export enquiry',
   ]),
   product: z.string().trim().min(2).max(160),
@@ -172,12 +174,12 @@ async function sendRfqConfirmation(data) {
     body: JSON.stringify({
       from,
       to: [data.email],
-      subject: 'Your Export RFQ Has Been Received | IMF Fisheries',
+      subject: 'Your Seafood Supply RFQ Has Been Received | IMF Fisheries',
       html: `
         <div style="font-family:Arial,sans-serif;max-width:600px;margin:auto;color:#202733;line-height:1.7">
           <h2 style="color:#173b4a">Thank you for contacting IMF Fisheries</h2>
           <p>Dear ${safe.name},</p>
-          <p>We have successfully received your export enquiry. Thank you for considering IMF Fisheries for your seafood sourcing requirements.</p>
+          <p>We have successfully received your seafood supply enquiry. Thank you for considering IMF Fisheries for your seafood sourcing requirements.</p>
           <h3>Your enquiry details</h3>
           <p><strong>Company:</strong> ${safe.company}<br>
           <strong>Enquiry type:</strong> ${safe.type}<br>
@@ -185,14 +187,14 @@ async function sendRfqConfirmation(data) {
           <strong>Quantity:</strong> ${safe.quantity}<br>
           <strong>Destination:</strong> ${safe.destination}</p>
           <p>Our team will review your requirements and get back to you.</p>
-          <p>This email confirms receipt of your enquiry; it does not constitute an order or export confirmation.</p>
+          <p>This email confirms receipt of your enquiry; it does not constitute a confirmed order or supply agreement.</p>
           <p>Regards,<br><strong>IMF Fisheries</strong><br>
           enquiries@imffisheries.com</p>
         </div>
       `,
       text: `Dear ${data.name},
 
-We have successfully received your export enquiry.
+We have successfully received your seafood supply enquiry.
 
 Company: ${data.company}
 Enquiry type: ${data.type}
@@ -202,7 +204,7 @@ Destination: ${data.destination}
 
 Our team will review your requirements and get back to you.
 
-This confirms receipt of your enquiry, not an order or export confirmation.
+This confirms receipt of your enquiry, not a confirmed order or supply agreement.
 
 Regards,
 IMF Fisheries
@@ -263,7 +265,7 @@ app.post('/api/enquiries', rateLimit({
 }), async (req, res) => {
   const parsed = enquirySchema.safeParse(req.body);
   if (!parsed.success) {
-    return res.status(400).json({ error: 'Please check your export enquiry details.' });
+    return res.status(400).json({ error: 'Please check your seafood enquiry details.' });
   }
 
   const data = parsed.data;
@@ -271,7 +273,7 @@ app.post('/api/enquiries', rateLimit({
     return res.status(202).json({ ok: true });
   }
   if (!supabase) {
-    return res.status(503).json({ error: 'Export enquiry storage is not configured yet.' });
+    return res.status(503).json({ error: 'Seafood enquiry storage is not configured yet.' });
   }
 
   try {

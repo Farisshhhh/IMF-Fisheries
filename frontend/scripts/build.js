@@ -177,7 +177,7 @@ const productPages = catalog.map((product) => {
 <meta property="og:description" content="${escapeHtml(description)}">
 <meta property="og:url" content="${canonicalUrl}">
 <meta property="og:image" content="${siteUrl}/assets/branding/imf-fisheries-full.png">
-<meta property="og:image:alt" content="IMF Fisheries â€” Seafood Sourcing, India">
+<meta property="og:image:alt" content="IMF Fisheries - Seafood Sourcing, India">
 
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="${escapeHtml(title)}">

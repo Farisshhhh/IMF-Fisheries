@@ -150,7 +150,7 @@ const apiUrl = (window.IMF_API_URL ?? "").replace(/\/$/, "");
     }
 
     async function loadEnquiries() {
-      setStatus("Loading export enquiries…");
+      setStatus("Loading seafood enquiries…");
       rows.replaceChildren();
       const suffix = "";
       try {

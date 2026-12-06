@@ -39,13 +39,13 @@ const validEnquiry = {
   email: 'buyer@example.com',
   phone: '+44 20 1234 5678',
   country: 'United Kingdom',
-  type: 'Export quotation request',
+  type: 'Bulk supply quotation request',
   product: 'Mud crab',
   qty: '2 metric tonnes',
-  packaging: 'Please confirm available export packaging',
+  packaging: 'Please confirm available seafood packaging',
   destination: 'Port of London',
   requirements: 'Please confirm requested size and applicable documents.',
-  message: 'Please review this test export quotation request.',
+  message: 'Please review this test bulk supply quotation request.',
   website: '',
 };
 
@@ -80,7 +80,7 @@ test('rejects invalid RFQ details including a phone number without country code'
     body: JSON.stringify({ ...validEnquiry, phone: '020 1234 5678' }),
   });
   assert.equal(response.status, 400);
-  assert.equal((await response.json()).error, 'Please check your export enquiry details.');
+  assert.equal((await response.json()).error, 'Please check your seafood enquiry details.');
 });
 
 test('rejects missing destination, quantity, or business information', async () => {
@@ -110,6 +110,38 @@ test('honeypot submissions are accepted without being stored', async () => {
   });
   assert.equal(response.status, 202);
   assert.equal((await response.json()).ok, true);
+});
+
+test('accepts current and legacy enquiry types', async () => {
+  const types = [
+    'Bulk supply quotation request',
+    'Product availability enquiry',
+    'Other sourcing enquiry',
+    'Export quotation request',
+    'Other export enquiry',
+  ];
+
+  for (const type of types) {
+    const response = await fetch(`${baseUrl}/api/enquiries`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ...validEnquiry, type }),
+    });
+
+    assert.equal(response.status, 503, `Expected valid enquiry type: ${type}`);
+    assert.match((await response.json()).error, /storage is not configured/i);
+  }
+});
+
+test('rejects unsupported enquiry types', async () => {
+  const response = await fetch(`${baseUrl}/api/enquiries`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ ...validEnquiry, type: 'Invalid enquiry type' }),
+  });
+
+  assert.equal(response.status, 400);
+  assert.equal((await response.json()).error, 'Please check your seafood enquiry details.');
 });
 
 test('admin endpoints reject requests without an authenticated session', async () => {

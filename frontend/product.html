@@ -32,7 +32,7 @@
 <body>
   <main>
     <a class="brand" href="./">IMF Fisheries</a>
-    <p class="eyebrow">Seafood export enquiries · India</p>
+    <p class="eyebrow">Seafood sourcing and supply enquiries · India</p>
     <h1 id="productName">Product category</h1>
     <p id="productDescription" class="summary"></p>
     <h2>Buyer specification checklist</h2>
@@ -49,7 +49,7 @@
     const slug = new URLSearchParams(location.search).get("product");
     const product = products.find((item) => item.slug === slug);
     if (product) {
-      document.title = `${product.name} export enquiry | IMF Fisheries`;
+      document.title = `${product.name} sourcing enquiry | IMF Fisheries`;
       document.querySelector("#productName").textContent = product.name;
       document.querySelector("#productDescription").textContent = product.description;
       document.querySelector("#quoteLink").href = `./?product=${encodeURIComponent(product.slug)}#contact`;

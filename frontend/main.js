@@ -20,9 +20,9 @@ $$(".rev").forEach(e=>io.observe(e));
 const featuredProducts=products.filter(item=>["mud-crab","blue-swimming-crab"].includes(item.slug)).map(item=>item.slug==="mud-crab"?{...item,image:"mud"}:item);
 const items=[...featuredProducts,{
   slug:"export-quote",
-  name:"Request an Export Quote",
+  name:"Request a Supply Quote",
   image:"crab",
-  description:"Share your product, quantity, preferred packaging and destination to start an export enquiry.",
+  description:"Share your product, quantity, preferred packaging and destination to start a seafood supply enquiry.",
   quote:true,
 }];
 const fan=$("#fan"),track=$("#showcase-scroll"),sticky=$(".showcase-sticky");
@@ -127,7 +127,7 @@ country:[v=>v.trim().length>=2,"Enter your country."],
 type:[v=>!!v,"Choose an enquiry type."],
 product:[v=>!!v,"Choose a product category."],
 qty:[v=>v.trim().length>0,"Enter the requested quantity and unit."],
-destination:[v=>v.trim().length>=2,"Enter a destination port or country."],
+destination:[v=>v.trim().length>=2,"Enter the required delivery destination."],
 message:[v=>v.trim().length>=10,"Add a message of at least 10 characters."]
 };
 Object.entries(validators).forEach(([name,[check,error]])=>f.elements.namedItem(name).addEventListener("blur",event=>validateField(name,check(event.target.value),error)));
@@ -146,5 +146,5 @@ if(!res.ok)throw new Error(result.error||"Unable to submit your RFQ. Please try 
 if(res.status===201 && result.ok===true){
   try{window.IMFAnalytics?.track("generate_lead")}catch{}
 }
-f.reset();f.querySelectorAll("[aria-invalid]").forEach(el=>el.removeAttribute("aria-invalid"));msg.className="ok";msg.textContent="Thank you. Your export enquiry was received. Submission is a request for review and does not confirm availability or a quotation.";
-}catch(err){msg.className="bad";msg.textContent=err.name==="AbortError"?"The request timed out. Please try again.":err.message||"Submission failed. Please try again later.";}finally{button.disabled=false;button.removeAttribute("aria-busy");button.textContent="Send export RFQ";}});
+f.reset();f.querySelectorAll("[aria-invalid]").forEach(el=>el.removeAttribute("aria-invalid"));msg.className="ok";msg.textContent="Thank you. Your seafood supply enquiry was received. Submission is a request for review and does not confirm availability or a quotation.";
+}catch(err){msg.className="bad";msg.textContent=err.name==="AbortError"?"The request timed out. Please try again.":err.message||"Submission failed. Please try again later.";}finally{button.disabled=false;button.removeAttribute("aria-busy");button.textContent="Send supply RFQ";}});
