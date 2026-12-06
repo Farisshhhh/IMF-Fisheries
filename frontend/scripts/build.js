@@ -60,6 +60,26 @@ if (
   throw new Error('The product catalogue contains invalid SEO page data.');
 }
 
+const privacy = await readFile(path.join(root, 'privacy-policy.html'), 'utf8');
+const privacyUrl = `${siteUrl}/privacy-policy/`;
+
+const privacySeoTags = [
+  `<link rel="canonical" href="${privacyUrl}">`,
+  `<meta property="og:type" content="website">`,
+  `<meta property="og:title" content="Privacy Policy | IMF Fisheries">`,
+  `<meta property="og:description" content="How IMF Fisheries handles personal information and business enquiries.">`,
+  `<meta property="og:url" content="${privacyUrl}">`,
+].join('\n');
+
+const builtPrivacy = privacy.replace(
+  '<!-- PRIVACY_SEO_BUILD_TAGS -->',
+  privacySeoTags,
+);
+
+if (builtPrivacy === privacy) {
+  throw new Error('The privacy policy SEO build marker is missing.');
+}
+
 const catalogSlugs = new Set(catalog.map((product) => product.slug));
 const builtProductLinks = index.replace(
   /href="\.\/product\.html\?product=([a-z0-9-]+)"/g,
@@ -175,6 +195,8 @@ const productPages = catalog.map((product) => {
 
 await rm(output, { recursive: true, force: true });
 await mkdir(output, { recursive: true });
+await mkdir(path.join(output, 'privacy-policy'), { recursive: true });
+await writeFile(path.join(output, 'privacy-policy', 'index.html'), builtPrivacy);
 await Promise.all([
   cp(path.join(root, 'assets'), path.join(output, 'assets'), { recursive: true }),
   writeFile(path.join(output, 'index.html'), builtIndex),
@@ -197,6 +219,7 @@ await Promise.all([
     `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${[
       `${siteUrl}/`,
       ...catalog.map((product) => `${siteUrl}/products/${product.slug}/`),
+      `${siteUrl}/privacy-policy/`,
     ].map((url) => `  <url><loc>${escapeHtml(url)}</loc></url>`).join('\n')}\n</urlset>\n`,
   ),
   ...productPages.map(async ({ slug, html }) => {
