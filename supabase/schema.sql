@@ -31,6 +31,9 @@ alter table public.enquiries
   add column if not exists updated_at timestamptz not null default now();
 
 alter table public.enquiries enable row level security;
+
+-- Restrict direct table access to trusted server-side roles.
+revoke all privileges on table public.enquiries from anon, authenticated;
 -- No public policies: all access is via server-side service-role API, never client-side keys.
 
 create index if not exists enquiries_created_at_idx

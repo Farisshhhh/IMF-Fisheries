@@ -12,3 +12,8 @@ npm-debug.log*
 
 public/
 .vercel
+
+# Root environment files
+/.env
+/.env.*
+!/.env.example
