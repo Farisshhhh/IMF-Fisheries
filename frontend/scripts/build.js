@@ -54,6 +54,9 @@ if (
     !/^[a-z0-9-]+$/.test(product.slug)
     || !product.name
     || !product.description
+    || typeof product.metaDescription !== 'string'
+    || product.metaDescription.trim().length < 25
+    || product.metaDescription.trim().length > 160
     || !Array.isArray(product.specifications)
   ))
 ) {
@@ -138,6 +141,7 @@ const productPages = catalog.map((product) => {
   const canonicalUrl = `${siteUrl}/products/${product.slug}/`;
   const title = `${product.name} Sourcing Enquiry | IMF Fisheries`;
   const description = product.description;
+  const metaDescription = product.metaDescription;
   const specs = product.specifications.map(([label, value]) => (
     `<tr><th scope="row">${escapeHtml(label)}</th><td>${escapeHtml(value)}</td></tr>`
   )).join('');
@@ -170,18 +174,18 @@ const productPages = catalog.map((product) => {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>${escapeHtml(title)}</title>
-  <meta name="description" content="${escapeHtml(description)}">
+  <meta name="description" content="${escapeHtml(metaDescription)}">
   <meta name="robots" content="index,follow">
  <meta property="og:type" content="website">
 <meta property="og:title" content="${escapeHtml(title)}">
-<meta property="og:description" content="${escapeHtml(description)}">
+<meta property="og:description" content="${escapeHtml(metaDescription)}">
 <meta property="og:url" content="${canonicalUrl}">
 <meta property="og:image" content="${siteUrl}/assets/branding/imf-fisheries-full.png">
 <meta property="og:image:alt" content="IMF Fisheries - Seafood Sourcing, India">
 
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="${escapeHtml(title)}">
-<meta name="twitter:description" content="${escapeHtml(description)}">
+<meta name="twitter:description" content="${escapeHtml(metaDescription)}">
 <meta name="twitter:image" content="${siteUrl}/assets/branding/imf-fisheries-full.png">
 
 <link rel="canonical" href="${canonicalUrl}">

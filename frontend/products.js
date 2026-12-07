@@ -1,6 +1,7 @@
 export const products = [
   {
     slug: 'mud-crab',
+    metaDescription: 'Source mud crab through IMF Fisheries in Mangaluru, India. Request bulk supply quotations based on quantity, grade, packaging and availability.',
     name: 'Mud crab',
     image: 'crab',
     description: 'Use this category to request a mud crab bulk supply quotation. State the required species or grade, size, product form, quantity, packaging preference and destination. Availability and specifications must be confirmed for each offer.',
@@ -14,6 +15,7 @@ export const products = [
   },
   {
     slug: 'blue-swimming-crab',
+    metaDescription: 'Request bulk blue swimming crab sourcing quotations from IMF Fisheries in Mangaluru, India. Specifications and availability are confirmed per enquiry.',
     name: 'Blue swimming crab',
     image: 'crab2',
     description: 'Use this category to request a blue swimming crab bulk supply quotation. State the required species or grade, size or count, product form, quantity, packaging preference and destination. Availability and specifications must be confirmed for each offer.',
@@ -27,6 +29,7 @@ export const products = [
   },
   {
     slug: 'prawns-shrimp',
+    metaDescription: 'Enquire about bulk prawns and shrimp sourcing through IMF Fisheries in Mangaluru, India. Share your quantity, size and packaging requirements.',
     name: 'Prawns & shrimp',
     image: 'prawn',
     description: 'Use this category to request a prawns or shrimp bulk supply quotation. Include the required species, size or count, product form, quantity, packaging preference and destination. Processing, availability and specifications must be confirmed for each offer.',
@@ -40,6 +43,7 @@ export const products = [
   },
   {
     slug: 'fish',
+    metaDescription: 'Contact IMF Fisheries in Mangaluru, India, for bulk fish sourcing enquiries. Product specifications and supply availability are subject to confirmation.',
     name: 'Fish',
     image: 'fish',
     description: 'Use this category to request a fish bulk supply quotation. State the required species, size or grade, product form, quantity, packaging preference and destination. Supply, availability and specifications must be confirmed for each offer.',
