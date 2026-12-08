@@ -203,6 +203,9 @@ const productPages = catalog.map((product) => {
   </style>
 <link rel="stylesheet" href="/analytics.css">
 <script defer src="/analytics.js"></script>
+<link rel="icon" type="image/png" sizes="48x48" href="/assets/branding/favicon-48x48.png">
+<link rel="icon" type="image/png" sizes="96x96" href="/assets/branding/favicon-96x96.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/assets/branding/apple-touch-icon.png">
 </head>
 <body>
   <main>
